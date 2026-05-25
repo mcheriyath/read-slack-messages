@@ -18,6 +18,8 @@ class Settings:
     slack_client_secret: str | None = None
     gemini_model: str = DEFAULT_GEMINI_MODEL
     persist_tokens_to_bashrc: bool = False
+    log_level: str = "INFO"
+    slack_trace_enabled: bool = False
     bashrc_path: Path = Path.home() / ".bashrc"
 
 
@@ -35,6 +37,8 @@ def load_settings() -> Settings:
         "SLACK_PERSIST_TOKENS_TO_BASHRC",
         "GEMINI_TOKEN",
         "GEMINI_MODEL",
+        "LOG_LEVEL",
+        "SLACK_TRACE_ENABLED",
     }
 
     missing = {name for name in required_names if not os.getenv(name)}
@@ -71,6 +75,8 @@ def load_settings() -> Settings:
         slack_client_secret=os.getenv("SLACK_CLIENT_SECRET"),
         gemini_model=os.getenv("GEMINI_MODEL", DEFAULT_GEMINI_MODEL),
         persist_tokens_to_bashrc=_as_bool(os.getenv("SLACK_PERSIST_TOKENS_TO_BASHRC")),
+        log_level=os.getenv("LOG_LEVEL", "INFO").upper(),
+        slack_trace_enabled=_as_bool(os.getenv("SLACK_TRACE_ENABLED")),
     )
 
 

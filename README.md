@@ -39,6 +39,13 @@ This project runs a local Python Slack app that listens for direct messages and 
    read-slack-messages
    ```
 
+By default the app logs connection lifecycle, received Slack events, Gemini reply generation, and reply posting to the console. For more verbose Slack socket logs:
+
+```bash
+export LOG_LEVEL='DEBUG'
+export SLACK_TRACE_ENABLED='true'
+```
+
 For the full Slack app setup, optional token rotation variables, and troubleshooting, see [docs/LOCAL_SETUP.md](docs/LOCAL_SETUP.md).
 
 ## Development commands

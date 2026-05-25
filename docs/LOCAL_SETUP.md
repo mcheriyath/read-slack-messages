@@ -59,6 +59,15 @@ When `SLACK_PERSIST_TOKENS_TO_BASHRC=true`, refreshed Slack access and refresh t
 export GEMINI_MODEL='gemini-3.5-flash'
 ```
 
+### Optional logging settings
+
+```bash
+export LOG_LEVEL='DEBUG'
+export SLACK_TRACE_ENABLED='true'
+```
+
+`LOG_LEVEL` controls application verbosity. `SLACK_TRACE_ENABLED=true` turns on Slack SDK Socket Mode trace logging in addition to the app's own event and reply logs.
+
 ## 4. Install dependencies
 
 ```bash
@@ -73,6 +82,13 @@ read-slack-messages
 ```
 
 The process stays attached and listens for Slack events until you stop it.
+
+When running, the console logs:
+
+- Socket Mode connect, disconnect, and close events
+- Each handled Slack DM or mention with channel/user metadata
+- Gemini reply generation attempts
+- Successful Slack replies and reply failures
 
 ## How replies work
 

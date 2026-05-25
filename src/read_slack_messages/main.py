@@ -7,11 +7,11 @@ from .slack_bot import SlackGeminiBot
 
 
 def main() -> int:
+    settings = load_settings()
     logging.basicConfig(
-        level=logging.INFO,
+        level=getattr(logging, settings.log_level, logging.INFO),
         format="%(asctime)s %(levelname)s %(name)s - %(message)s",
     )
-    settings = load_settings()
     bot = SlackGeminiBot(settings)
     bot.start()
     return 0
