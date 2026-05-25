@@ -1,0 +1,16 @@
+README.md
+pyproject.toml
+src/read_slack_messages/__init__.py
+src/read_slack_messages/config.py
+src/read_slack_messages/gemini_client.py
+src/read_slack_messages/main.py
+src/read_slack_messages/message_utils.py
+src/read_slack_messages/slack_bot.py
+src/read_slack_messages/slack_tokens.py
+src/read_slack_messages.egg-info/PKG-INFO
+src/read_slack_messages.egg-info/SOURCES.txt
+src/read_slack_messages.egg-info/dependency_links.txt
+src/read_slack_messages.egg-info/entry_points.txt
+src/read_slack_messages.egg-info/requires.txt
+src/read_slack_messages.egg-info/top_level.txt
+tests/test_config.py

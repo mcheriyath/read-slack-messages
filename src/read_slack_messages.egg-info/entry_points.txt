@@ -1,0 +1,2 @@
+[console_scripts]
+read-slack-messages = read_slack_messages.main:main
