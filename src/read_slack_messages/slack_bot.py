@@ -21,15 +21,20 @@ LOGGER = logging.getLogger(__name__)
 
 class SlackGeminiBot:
     def __init__(self, settings: Settings) -> None:
+        self._settings = settings
         self._token_manager = SlackTokenManager(settings)
         auth_info = self._token_manager.auth_test()
         self._own_user_id = str(auth_info.get("user_id") or "")
+        self._bot_id = str(auth_info.get("bot_id") or "")
         self._team = str(auth_info.get("team") or "")
+        self._team_id = str(auth_info.get("team_id") or "")
+        self._workspace_url = str(auth_info.get("url") or "")
         self._responder = GeminiResponder(
             api_key=settings.gemini_api_key,
             model=settings.gemini_model,
         )
         self._shutdown_event = Event()
+        self._connected_event = Event()
         self._socket_client = SocketModeClient(
             app_token=settings.slack_app_token,
             web_client=WebClient(token=self._token_manager.access_token),
@@ -42,12 +47,15 @@ class SlackGeminiBot:
         self._socket_client.socket_mode_request_listeners.append(self._process_request)
 
     def start(self) -> None:
-        LOGGER.info(
-            "Starting Slack Socket Mode client for team=%s bot_user=%s",
-            self._team or "unknown",
-            self._own_user_id or "unknown",
-        )
+        self._log_startup_diagnostics()
         self._socket_client.connect()
+        if self._connected_event.wait(timeout=10):
+            LOGGER.info("Startup self-check passed: Socket Mode hello received from Slack.")
+        else:
+            LOGGER.warning(
+                "Startup self-check incomplete: no Socket Mode hello received within 10 seconds. "
+                "Check SLACK_APP_TOKEN, Socket Mode enablement, and network connectivity."
+            )
         self._shutdown_event.wait()
 
     def _process_request(self, client: SocketModeClient, request: SocketModeRequest) -> None:
@@ -96,7 +104,7 @@ class SlackGeminiBot:
             "channel": channel,
             "text": reply,
         }
-        if event.get("channel_type") != "im":
+        if event.get("channel_type") not in {"im", "app_home"}:
             message_kwargs["thread_ts"] = event.get("thread_ts") or event["ts"]
 
         try:
@@ -121,6 +129,7 @@ class SlackGeminiBot:
 
         message_type = payload.get("type")
         if message_type == "hello":
+            self._connected_event.set()
             connection_info = payload.get("connection_info", {})
             LOGGER.info(
                 "Socket Mode connected: app_id=%s num_connections=%s",
@@ -143,6 +152,24 @@ class SlackGeminiBot:
     def _log_socket_close(self, code: int, reason: str | None) -> None:
         LOGGER.warning("Socket Mode connection closed: code=%s reason=%s", code, reason or "")
 
+    def _log_startup_diagnostics(self) -> None:
+        LOGGER.info(
+            "Slack auth ok: team=%s team_id=%s bot_user=%s bot_id=%s workspace_url=%s",
+            self._team or "unknown",
+            self._team_id or "unknown",
+            self._own_user_id or "unknown",
+            self._bot_id or "unknown",
+            self._workspace_url or "unknown",
+        )
+        LOGGER.info(
+            "Startup config: app_token=%s access_token=%s gemini_model=%s slack_trace=%s",
+            _mask_token(self._settings.slack_app_token),
+            _mask_token(self._token_manager.access_token),
+            self._settings.gemini_model,
+            self._settings.slack_trace_enabled,
+        )
+        LOGGER.info("Starting Slack Socket Mode client.")
+
 
 def _summarize_event(event: Mapping[str, object]) -> str:
     return (
@@ -154,3 +181,9 @@ def _summarize_event(event: Mapping[str, object]) -> str:
         f"ts={event.get('ts')} "
         f"text={str(event.get('text', ''))[:120]!r}"
     )
+
+
+def _mask_token(token: str) -> str:
+    if len(token) <= 10:
+        return "***"
+    return f"{token[:6]}...{token[-4:]}"

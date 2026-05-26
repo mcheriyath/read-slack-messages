@@ -73,6 +73,10 @@ def test_should_handle_event_filters_bot_and_self_messages() -> None:
         {"type": "message", "channel_type": "im", "user": "U123"},
         "U999",
     )
+    assert should_handle_event(
+        {"type": "message", "channel_type": "app_home", "user": "U123"},
+        "U999",
+    )
     assert not should_handle_event(
         {"type": "message", "channel_type": "im", "user": "U123", "bot_id": "B1"},
         "U999",
